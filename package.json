@@ -1,0 +1,38 @@
+{
+    "name": "online-voting-system",
+    "version": "1.0.0",
+    "description": "A comprehensive online voting system built with MERN stack",
+    "main": "server.js",
+    "scripts": {
+        "dev": "concurrently \"npm run server\" \"npm run client\"",
+        "server": "nodemon backend/server.js",
+        "client": "cd frontend && npm start",
+        "build": "cd frontend && npm run build",
+        "install-client": "cd frontend && npm install",
+        "install-server": "npm install",
+        "install-all": "npm run install-server && npm run install-client"
+    },
+    "keywords": [
+        "voting",
+        "mern",
+        "election",
+        "democracy"
+    ],
+    "author": "Your Name",
+    "license": "MIT",
+    "dependencies": {
+        "bcryptjs": "^2.4.3",
+        "cors": "^2.8.5",
+        "dotenv": "^16.3.1",
+        "express": "^4.18.2",
+        "express-validator": "^7.0.1",
+        "jsonwebtoken": "^9.0.2",
+        "mongoose": "^7.5.0",
+        "multer": "^1.4.5-lts.1",
+        "recharts": "^3.2.0"
+    },
+    "devDependencies": {
+        "concurrently": "^8.2.0",
+        "nodemon": "^3.0.1"
+    }
+}

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Admin Elections</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      .test-section {
+        margin: 20px 0;
+        padding: 15px;
+        border: 1px solid #ccc;
+      }
+      .success {
+        color: green;
+      }
+      .error {
+        color: red;
+      }
+      button {
+        padding: 10px 15px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Admin Elections Test Page</h1>
+
+    <div class="test-section">
+      <h2>1. Test Backend Connection</h2>
+      <button onclick="testBackend()">Test Backend</button>
+      <div id="backend-result"></div>
+    </div>
+
+    <div class="test-section">
+      <h2>2. Test Login</h2>
+      <button onclick="testLogin()">Test Admin Login</button>
+      <div id="login-result"></div>
+    </div>
+
+    <div class="test-section">
+      <h2>3. Test Elections API</h2>
+      <button onclick="testElections()">Test Elections API</button>
+      <div id="elections-result"></div>
+    </div>
+
+    <div class="test-section">
+      <h2>4. Test Create Election</h2>
+      <button onclick="testCreateElection()">Test Create Election</button>
+      <div id="create-result"></div>
+    </div>
+
+    <script>
+      let authToken = null;
+
+      async function testBackend() {
+        try {
+          const response = await fetch("http://localhost:5000/api/elections");
+          const result = document.getElementById("backend-result");
+          if (response.ok) {
+            result.innerHTML =
+              '<span class="success">✅ Backend is running!</span>';
+          } else {
+            result.innerHTML =
+              '<span class="error">❌ Backend error: ' +
+              response.status +
+              "</span>";
+          }
+        } catch (error) {
+          document.getElementById("backend-result").innerHTML =
+            '<span class="error">❌ Cannot connect to backend: ' +
+            error.message +
+            "</span>";
+        }
+      }
+
+      async function testLogin() {
+        try {
+          const response = await fetch("http://localhost:5000/api/auth/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              email: "admin@votingsystem.com",
+              password: "admin123",
+            }),
+          });
+
+          const data = await response.json();
+          const result = document.getElementById("login-result");
+
+          if (response.ok) {
+            authToken = data.token;
+            result.innerHTML =
+              '<span class="success">✅ Login successful! Token received.</span>';
+          } else {
+            result.innerHTML =
+              '<span class="error">❌ Login failed: ' +
+              data.message +
+              "</span>";
+          }
+        } catch (error) {
+          document.getElementById("login-result").innerHTML =
+            '<span class="error">❌ Login error: ' + error.message + "</span>";
+        }
+      }
+
+      async function testElections() {
+        try {
+          const response = await fetch("http://localhost:5000/api/elections", {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          const data = await response.json();
+          const result = document.getElementById("elections-result");
+
+          if (response.ok) {
+            result.innerHTML =
+              '<span class="success">✅ Elections API working! Found ' +
+              data.length +
+              " elections.</span>";
+          } else {
+            result.innerHTML =
+              '<span class="error">❌ Elections API error: ' +
+              data.message +
+              "</span>";
+          }
+        } catch (error) {
+          document.getElementById("elections-result").innerHTML =
+            '<span class="error">❌ Elections API error: ' +
+            error.message +
+            "</span>";
+        }
+      }
+
+      async function testCreateElection() {
+        try {
+          const electionData = {
+            title: "Test Election",
+            description: "This is a test election",
+            startDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+            endDate: new Date(
+              Date.now() + 5 * 24 * 60 * 60 * 1000
+            ).toISOString(),
+            type: "general",
+            votingRules: {
+              allowMultipleVotes: false,
+              requireVerification: true,
+              anonymousVoting: true,
+            },
+          };
+
+          const response = await fetch("http://localhost:5000/api/elections", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${authToken}`,
+            },
+            body: JSON.stringify(electionData),
+          });
+
+          const data = await response.json();
+          const result = document.getElementById("create-result");
+
+          if (response.ok) {
+            result.innerHTML =
+              '<span class="success">✅ Election created successfully! ID: ' +
+              data._id +
+              "</span>";
+          } else {
+            result.innerHTML =
+              '<span class="error">❌ Create election failed: ' +
+              data.message +
+              "</span>";
+          }
+        } catch (error) {
+          document.getElementById("create-result").innerHTML =
+            '<span class="error">❌ Create election error: ' +
+            error.message +
+            "</span>";
+        }
+      }
+    </script>
+  </body>
+</html>
